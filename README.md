@@ -98,3 +98,88 @@ El servidor quedará escuchando en `http://localhost:8080`.
 
 ### 5. Ejecutar pruebas automatizadas
 ```bash
+./mvnw test
+```
+Las pruebas unitarias y de integración utilizan una base **H2 en memoria**, por lo que se ejecutan de forma autónoma sin requerir conexión activa a MySQL.
+
+---
+
+## Datos de Prueba Precargados (`sql-practica_profesional.sql`)
+
+| Entidad | Registro Precargado | ID Asignado |
+| :--- | :--- | :---: |
+| **Estudiante** | Ana Pérez (`20123456-5` – Técnico en Programación) | `1` |
+| **Profesor Supervisor** | Carlos Soto (`12987654-9` – Departamento de Informática) | `2` |
+| **Empresa** | Tech Solutions SpA (`76543210-3`) | `1` |
+| **Jefe Directo** | Laura Gómez (Jefa de Desarrollo – Tech Solutions SpA) | `1` |
+
+---
+
+## Documentación de Endpoints REST
+
+| Perfil | Operación CRUD | Método | Ruta | Código HTTP |
+| :--- | :--- | :---: | :--- | :---: |
+| **Estudiante** | Registrar nueva práctica (`PENDIENTE`) | `POST` | `/api/estudiante/{estudianteId}/practicas` | `201 Created` |
+| **Estudiante** | Listar todas sus prácticas | `GET` | `/api/estudiante/{estudianteId}/practicas` | `200 OK` |
+| **Estudiante** | Obtener una práctica propia por ID | `GET` | `/api/estudiante/{estudianteId}/practicas/{id}` | `200` / `404` |
+| **Profesor** | Registrar práctica a un estudiante | `POST` | `/api/profesor/estudiantes/{estudianteId}/practicas` | `201 Created` |
+| **Profesor** | Listar todas las prácticas (paginado) | `GET` | `/api/profesor/practicas?pagina=0&tamano=20` | `200 OK` |
+| **Profesor** | Obtener cualquier práctica por ID | `GET` | `/api/profesor/practicas/{id}` | `200` / `404` |
+| **Profesor** | Actualizar datos o estado de práctica | `PUT` | `/api/profesor/practicas/{id}` | `200` / `404` |
+| **Profesor** | Eliminar registro de práctica | `DELETE` | `/api/profesor/practicas/{id}` | `204` / `404` |
+
+### Ejemplo de Cuerpo JSON (`POST` y `PUT`)
+Puede incluir opcionalmente el encabezado `X-Usuario` (por ejemplo `carlos.soto`) para registrar el autor en auditoría; si se omite, el sistema registra `sistema`:
+
+```json
+{
+  "fechaInicio": "2027-03-01T08:00:00",
+  "fechaTermino": "2027-06-30T18:00:00",
+  "descripcionActividades": "Desarrollo de módulos backend RESTful y pruebas de integración en Spring Boot.",
+  "estado": "EN_REVISION",
+  "supervisorId": 2,
+  "empresaId": 1,
+  "jefeDirectoId": 1
+}
+```
+
+*Estados válidos (`EstadoPractica`):* `PENDIENTE`, `EN_REVISION`, `EN_CURSO`, `FINALIZADA`, `RECHAZADA`. Cuando un estudiante registra su práctica, el sistema asigna automáticamente el estado `PENDIENTE`.
+
+### Ejemplo de Respuesta de Error Estandarizada (`400`, `404`, `409`)
+
+```json
+{
+  "fecha": "2026-12-11T10:00:00",
+  "estado": 400,
+  "mensaje": "Los datos enviados no son válidos",
+  "detalles": [
+    "La fecha de término debe ser posterior a la fecha de inicio"
+  ]
+}
+```
+
+---
+
+## Estructura del Proyecto
+
+```text
+gestion.practicas/
+├── postman/                         # Colección Postman lista para importar (flujos 200/201/204/400/404)
+├── src/
+│   ├── main/
+│   │   ├── java/com/coelgio/gestion/practicas/
+│   │   │   ├── config/              # JpaAuditingConfig (auditoría automática de fechas y usuario)
+│   │   │   ├── controller/          # PracticaController (endpoints REST separados por perfil)
+│   │   │   ├── dto/                 # PracticaRequest, PracticaResponse (Java Records)
+│   │   │   ├── exception/           # ManejadorErrores (@RestControllerAdvice) y excepciones propias
+│   │   │   ├── model/               # Usuario (abstracta) -> Estudiante, Profesor; Empresa, JefeDirecto, Practica
+│   │   │   ├── repository/          # Repositorios Spring Data JPA con @EntityGraph
+│   │   │   ├── service/             # PracticaService (reglas de negocio y transacciones ACID)
+│   │   │   └── validation/          # @RutChileno y RutChilenoValidator (algoritmo Módulo 11)
+│   │   └── resources/
+│   │       └── application.properties
+│   └── test/                        # Pruebas unitarias y de integración (JUnit 5 + H2)
+├── .env.example                     # Plantilla de variables de entorno
+├── pom.xml                          # Configuración Maven y dependencias Spring Boot 4.2.0
+└── sql-practica_profesional.sql     # Script DDL + DML de datos iniciales para MySQL 8
+```
