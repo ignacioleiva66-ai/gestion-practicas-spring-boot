@@ -1,0 +1,9 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/estudiante/:estudianteId/practicas/:id'
+order: 3000
+pathVariables:
+  - key: estudianteId
+    value: '1'
+  - key: id
+    value: '1'

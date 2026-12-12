@@ -1,0 +1,24 @@
+$kind: http-request
+method: PUT
+url: '{{base_url}}/api/profesor/practicas/:id'
+order: 4000
+pathVariables:
+  - key: id
+    value: '1'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: X-Usuario
+    value: carlos.soto
+body:
+  type: json
+  content: |-
+    {
+      "fechaInicio": "2027-03-01T08:00:00",
+      "fechaTermino": "2027-07-15T18:00:00",
+      "descripcionActividades": "Actividades actualizadas: desarrollo, pruebas y documentación.",
+      "estado": "EN_CURSO",
+      "supervisorId": 2,
+      "empresaId": 1,
+      "jefeDirectoId": 1
+    }

@@ -1,0 +1,18 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/profesor/estudiantes/:estudianteId/practicas'
+order: 6000
+pathVariables:
+  - key: estudianteId
+    value: '1'
+headers:
+  - key: Content-Type
+    value: application/json
+body:
+  type: json
+  content: |-
+    {
+      "fechaInicio": "2027-06-30T08:00:00",
+      "fechaTermino": "2027-03-01T18:00:00",
+      "descripcionActividades": "corta"
+    }

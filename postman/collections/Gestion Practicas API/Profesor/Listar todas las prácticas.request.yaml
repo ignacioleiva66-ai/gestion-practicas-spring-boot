@@ -1,0 +1,4 @@
+$kind: http-request
+method: GET
+url: '{{base_url}}/api/profesor/practicas?pagina=0&tamano=20'
+order: 2000

@@ -1,0 +1,23 @@
+$kind: http-request
+method: POST
+url: '{{base_url}}/api/estudiante/:estudianteId/practicas'
+order: 1000
+pathVariables:
+  - key: estudianteId
+    value: '1'
+headers:
+  - key: Content-Type
+    value: application/json
+  - key: X-Usuario
+    value: ana.perez
+body:
+  type: json
+  content: |-
+    {
+      "fechaInicio": "2027-03-01T08:00:00",
+      "fechaTermino": "2027-06-30T18:00:00",
+      "descripcionActividades": "Desarrollo de módulos backend y pruebas de la plataforma.",
+      "supervisorId": 2,
+      "empresaId": 1,
+      "jefeDirectoId": 1
+    }
